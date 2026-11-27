@@ -8,3 +8,4 @@ mssql-django==2.0.0
 pyodbc==5.5.0
 waitress==3.0.1
 Paste==3.10.1
+whitenoise==6.12.0

@@ -14,8 +14,9 @@ mssql-django = "*"
 pyodbc = "*"
 waitress = "*"
 Paste = "*"
+whitenoise = "*"
 
 [dev-packages]
 
 [requires]
-python_version = "3.14"
+python_version = "3.12"
