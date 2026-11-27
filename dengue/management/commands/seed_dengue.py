@@ -31,6 +31,10 @@ class Command(BaseCommand):
         if not options["solo_esquema"] and not options["solo_credenciales"]:
             res = seed_dengue_nts211.cargar_data_fija(dengue_models)
             self.stdout.write(self.style.SUCCESS(f"Data fija cargada: {res}"))
+            creado = seed_dengue_nts211.crear_cuenta_admin(dengue_models)
+            self.stdout.write(self.style.SUCCESS(
+                f"Usuario admin {'creado' if creado else 'actualizado'} (clave: {seed_dengue_nts211.ADMIN_SEED['password_prueba']})"
+            ))
 
         if not options["solo_esquema"] and not options["solo_seed"]:
             creds = seed_dengue_nts211.sincronizar_credenciales_hisminsa(

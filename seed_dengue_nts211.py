@@ -452,6 +452,50 @@ def cargar_data_fija(m):
     return resumen
 
 
+def crear_cuenta_admin(m) -> bool:
+    """
+    Crea o actualiza la cuenta 'admin' del sistema (DENGUE_CUENTA_USUARIO) y su
+    superusuario de Django Admin. No depende de HISMINSA. Devuelve True si se creó.
+    """
+    from django.contrib.auth.hashers import make_password
+
+    _, created_adm = m.CuentaUsuario.objects.update_or_create(
+        username=ADMIN_SEED["username"],
+        defaults={
+            "tipo_usuario_login": m.CuentaUsuario.TipoUsuarioLogin.SISTEMA,
+            "rol": m.CuentaUsuario.Rol.ADMIN,
+            "password": make_password(ADMIN_SEED["password_prueba"]),
+            "salt": ADMIN_SEED["salt"],
+            "password_hash_sha256": ADMIN_SEED["hash_sha256"],
+            "must_change_password": False,
+            "activo": True,
+            "intentos_fallidos": 0,
+            "bloqueado_hasta": None,
+            "creado_por": "sistema",
+        },
+    )
+
+    # Sincronizar también el superusuario de Django Admin (/admin/) si existe auth_user
+    try:
+        from django.contrib.auth import get_user_model
+        from django.db import connection
+
+        if "auth_user" in connection.introspection.table_names():
+            User = get_user_model()
+            u_obj, _ = User.objects.get_or_create(
+                username=ADMIN_SEED["username"],
+                defaults={"is_staff": True, "is_superuser": True, "is_active": True},
+            )
+            u_obj.is_staff = True
+            u_obj.is_superuser = True
+            u_obj.is_active = True
+            u_obj.set_password(ADMIN_SEED["password_prueba"])
+            u_obj.save()
+    except Exception:
+        pass
+    return created_adm
+
+
 def sincronizar_credenciales_hisminsa(
     m,
     estrategia_usuario: str = "DNI",
@@ -475,44 +519,10 @@ def sincronizar_credenciales_hisminsa(
 
     with transaction.atomic():
         if crear_admin:
-            _, created_adm = m.CuentaUsuario.objects.update_or_create(
-                username=ADMIN_SEED["username"],
-                defaults={
-                    "tipo_usuario_login": m.CuentaUsuario.TipoUsuarioLogin.SISTEMA,
-                    "rol": m.CuentaUsuario.Rol.ADMIN,
-                    "password": make_password(ADMIN_SEED["password_prueba"]),
-                    "salt": ADMIN_SEED["salt"],
-                    "password_hash_sha256": ADMIN_SEED["hash_sha256"],
-                    "must_change_password": False,
-                    "activo": True,
-                    "intentos_fallidos": 0,
-                    "bloqueado_hasta": None,
-                    "creado_por": "sistema",
-                },
-            )
-            if created_adm:
+            if crear_cuenta_admin(m):
                 creadas += 1
             else:
                 existentes += 1
-
-            # Sincronizar también el superusuario de Django Admin (/admin/) si existe auth_user
-            try:
-                from django.contrib.auth import get_user_model
-                from django.db import connection
-
-                if "auth_user" in connection.introspection.table_names():
-                    User = get_user_model()
-                    u_obj, _ = User.objects.get_or_create(
-                        username=ADMIN_SEED["username"],
-                        defaults={"is_staff": True, "is_superuser": True, "is_active": True},
-                    )
-                    u_obj.is_staff = True
-                    u_obj.is_superuser = True
-                    u_obj.is_active = True
-                    u_obj.set_password(ADMIN_SEED["password_prueba"])
-                    u_obj.save()
-            except Exception:
-                pass
 
         if estrategia == "CODIGO_UNICO":
             # Opción institucional: una cuenta por cada establecimiento (usuario = clave inicial = Codigo_Unico)
