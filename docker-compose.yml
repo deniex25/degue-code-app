@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      # La BD SQLite persiste fuera del contenedor
+      - dengue_data:/app/data
+    environment:
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-dev-only-change-in-prod}
+      - DJANGO_DEBUG=${DJANGO_DEBUG:-0}
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      - DB_NAME_SQLITE=/app/data/dengue_nts211.sqlite3
+      - HISMINSA_HOST=${HISMINSA_HOST:-}
+      - HISMINSA_PORT=${HISMINSA_PORT:-1433}
+      - HISMINSA_DB=${HISMINSA_DB:-BDHIS_MINSA}
+      - HISMINSA_USER=${HISMINSA_USER:-}
+      - HISMINSA_PASSWORD=${HISMINSA_PASSWORD:-}
+    restart: unless-stopped
+
+volumes:
+  dengue_data:
