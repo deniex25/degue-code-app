@@ -12,6 +12,8 @@ django-filter = "*"
 django-environ = "*"
 mssql-django = "*"
 pyodbc = "*"
+waitress = "*"
+Paste = "*"
 
 [dev-packages]
 

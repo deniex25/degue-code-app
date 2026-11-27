@@ -29,11 +29,11 @@ COPY . .
 # Recolectar archivos estáticos
 RUN python manage.py collectstatic --noinput
 
-EXPOSE 8000
+EXPOSE 8090
 
 # Entrypoint: migraciones + seed + servidor
 CMD ["sh", "-c", \
      "python manage.py migrate --noinput && \
       python manage.py seed_dengue --solo-seed && \
       python manage.py seed_vademecum && \
-      python manage.py runserver 0.0.0.0:8000"]
+      python run_waitress.py"]
