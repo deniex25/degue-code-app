@@ -93,4 +93,6 @@ CSRF_COOKIE_SAMESITE = "Lax"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-DATABASE_ROUTERS = ["dengue.routers.HisMinsaRouter"]
+# Modo demo: todo en SQLite. El router que envía las tablas maestras a SQL Server
+# (alias 'hisminsa') queda desactivado hasta habilitar esa conexión.
+# DATABASE_ROUTERS = ["dengue.routers.HisMinsaRouter"]
