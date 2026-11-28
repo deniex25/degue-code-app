@@ -91,6 +91,16 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
+# Producción detrás de IIS con HTTPS: orígenes confiables para CSRF
+# (ej. "https://dengue.midominio.gob.pe") y cookies solo por HTTPS.
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if o.strip()
+]
+SESSION_COOKIE_SECURE = os.environ.get("DJANGO_SECURE_COOKIES", "0") == "1"
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Modo demo: todo en SQLite. El router que envía las tablas maestras a SQL Server
